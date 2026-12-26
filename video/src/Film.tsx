@@ -230,7 +230,7 @@ const End: React.FC = () => {
   const line = (a: number): React.CSSProperties => ({ opacity: ramp(f, a, a + 12), transform: `translateY(${ramp(f, a, a + 14, 10, 0)}px)` });
   return (
     <AbsoluteFill>
-      <div style={{ position: 'absolute', left: LEFT, top: 300, fontSize: 112, lineHeight: 1.1, fontWeight: 600, letterSpacing: '-0.035em', color: INK, ...line(16) }}>Transcript Cutter for Halfdesk</div>
+      <div style={{ position: 'absolute', left: LEFT, top: 300, fontSize: 112, lineHeight: 1.1, fontWeight: 600, letterSpacing: '-0.035em', color: INK, ...line(16) }}>Transcript Cutter in Halfdesk</div>
       <svg width={1920} height={1080} style={{ position: 'absolute', opacity: ramp(f, 24, 34) }}><line x1={kept} x2={kept} y1={530} y2={806} stroke={PEN} strokeWidth={4} /><line x1={all} x2={all} y1={630} y2={670} stroke={FAINT} strokeWidth={3} /></svg>
       <div style={{ position: 'absolute', right: 1920 - kept + 18, top: 776, fontSize: 34, fontWeight: 600, fontVariantNumeric: 'tabular-nums', color: INK, ...line(26) }}>0:44.5 kept</div>
       <div style={{ position: 'absolute', right: 1920 - all, top: 684, fontSize: 34, fontWeight: 500, fontVariantNumeric: 'tabular-nums', color: SOFT, ...line(30) }}>1:15.0 filmed</div>
