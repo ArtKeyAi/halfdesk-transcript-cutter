@@ -1,0 +1,20 @@
+import { start } from './rec.mjs'; const T = await start(); const { frame: f, page } = T;
+const b = (n, s = f) => s.getByRole('button', { name: n, exact: true }).first(); const line = (n) => f.getByRole('group', { name: new RegExp(`^Sentence ${n}(,|$)`) }); const time = () => f.locator('[aria-label^="The cut runs"]').innerText();
+page.setDefaultTimeout(5000);
+await b('Bring all back').click(); await f.getByRole('radio', { name: 'As is' }).or(b('As is')).first().click(); await page.waitForTimeout(500); console.log('all', await time());
+await line(3).hover(); await b('Strike', line(3)).click(); await f.locator('#w40').click(); await page.keyboard.press('Delete'); await page.waitForTimeout(600); console.log('opening', await time());
+const sc = await f.evaluate(() => { const s = document.querySelector('[data-cs=strip]'); let e = s.parentElement; while (e && !(e.scrollHeight > e.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(e).overflowY))) e = e.parentElement; const el = e || document.scrollingElement; window.__sc = el; el.scrollTop += s.getBoundingClientRect().top - 14; return el.tagName + el.scrollTop; }); console.log(sc);
+await page.waitForTimeout(500);
+if (process.argv[2] === 'look') { await page.screenshot({ path: 'x/look.png' }); process.exit(0); }
+await f.getByRole('slider', { name: 'Place in the cut' }).click({ position: { x: 1, y: 20 } }); await page.waitForTimeout(500); T.m.x = 760; T.m.y = 560;
+await T.rec('script'); await T.hold(14);
+await T.over(f.locator('#w71'), 24, 0.1); await T.down(); await T.over(f.locator('#w84'), 28, 0.8); await T.up(); await T.hold(9); await page.keyboard.press('Delete'); await T.tick(); T.mark('strike8'); await T.hold(24);
+await T.over(b('Strike', line(1)), 24); await T.click(); await T.tick(); T.mark('strike1'); await T.hold(22);
+await T.over(f.getByRole('radio', { name: 'Natural' }).or(b('Natural')).first(), 24); await T.click(); await T.tick(); T.mark('natural'); await T.hold(30);
+await T.over(b('Strike all'), 14); await T.click(); await T.tick(); T.mark('fillers'); await T.hold(20);
+await T.over(line(2).getByRole('button').first(), 26); await T.click(); await T.tick(); T.mark('play'); await T.hold(105);
+await T.done(); if (await f.evaluate(() => !document.querySelector('video').paused)) await b('Stop').click();
+await f.evaluate(() => { const l = document.querySelector('#w85').closest('[data-cs=line]'); __sc.scrollTop += l.getBoundingClientRect().top - 60; }); await page.waitForTimeout(500);
+T.m.x = 700; T.m.y = 420; await T.rec('twice'); await T.hold(46); await T.over(b('Keep the later one'), 26); await T.click(); await T.tick(); T.mark('later'); await T.hold(56); await T.done();
+console.log(await time()); await page.waitForTimeout(1500);
+await T.browser.close();

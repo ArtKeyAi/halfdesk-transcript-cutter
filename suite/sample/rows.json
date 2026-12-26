@@ -1,0 +1,184 @@
+{
+ "clips": [
+  {
+   "slug": "one-stone",
+   "title": "One stone",
+   "status": "exported",
+   "seconds": 22.833,
+   "width": 1280,
+   "height": 720,
+   "fps": 30,
+   "speech": true,
+   "transcript": "one-stone.words.json",
+   "words": 56,
+   "lufs": -37.8,
+   "peak": -21.2,
+   "megabytes": 0.6,
+   "sample": false,
+   "file": "one-stone.mp4"
+  },
+  {
+   "slug": "shavings-phone",
+   "title": "Shavings phone",
+   "status": "ready to cut",
+   "seconds": 11,
+   "width": 720,
+   "height": 1280,
+   "fps": 30,
+   "speech": false,
+   "transcript": "none",
+   "words": 0,
+   "lufs": -54.2,
+   "peak": -40.3,
+   "megabytes": 0.3,
+   "sample": false,
+   "file": "shavings-phone.mp4"
+  },
+  {
+   "slug": "small-plane",
+   "title": "Small plane",
+   "status": "exported",
+   "seconds": 75.067,
+   "width": 1280,
+   "height": 720,
+   "fps": 30,
+   "speech": true,
+   "transcript": "small-plane.words.json",
+   "words": 184,
+   "lufs": -17.8,
+   "peak": -3.1,
+   "megabytes": 2,
+   "sample": false,
+   "file": "small-plane.mp4"
+  }
+ ],
+ "cuts": [
+  {
+   "cut": "one-stone/main",
+   "clip": "one-stone",
+   "name": "main",
+   "seconds": 18.1,
+   "note": "First cut"
+  },
+  {
+   "cut": "shavings-phone/main",
+   "clip": "shavings-phone",
+   "name": "main",
+   "seconds": 11,
+   "note": "First cut"
+  },
+  {
+   "cut": "small-plane/main",
+   "clip": "small-plane",
+   "name": "main",
+   "seconds": 53.4,
+   "note": "First cut"
+  },
+  {
+   "cut": "small-plane/the-reveal",
+   "clip": "small-plane",
+   "name": "the-reveal",
+   "seconds": 14.7,
+   "note": "Four pounds, and the first shaving"
+  }
+ ],
+ "exports": [
+  {
+   "title": "Small plane",
+   "clip": "small-plane",
+   "cut": "the-reveal",
+   "platform": "reels",
+   "version": 1,
+   "file": "exports/small-plane/the-reveal-reels-v1.mp4",
+   "status": "ready",
+   "seconds": 14.7,
+   "megabytes": 1.84,
+   "lufs": -14.2,
+   "peak": -4.1,
+   "checks": "9 of 9",
+   "fingerprint": "5198dc618d483bbf",
+   "sample": false
+  },
+  {
+   "title": "One stone",
+   "clip": "one-stone",
+   "cut": "main",
+   "platform": "linkedin",
+   "version": 1,
+   "file": "exports/one-stone/main-linkedin-v1.mp4",
+   "status": "ready",
+   "seconds": 18.07,
+   "megabytes": 1.64,
+   "lufs": -14,
+   "peak": -1.5,
+   "checks": "9 of 9",
+   "fingerprint": "e5dfb0c5614b2c77",
+   "sample": false
+  },
+  {
+   "title": "Small plane",
+   "clip": "small-plane",
+   "cut": "main",
+   "platform": "x",
+   "version": 1,
+   "file": "exports/small-plane/main-x-v1.mp4",
+   "status": "ready",
+   "seconds": 57.6,
+   "megabytes": 3.16,
+   "lufs": -14,
+   "peak": -4,
+   "checks": "9 of 9",
+   "fingerprint": "1a8f1556deaee22e",
+   "sample": false
+  }
+ ],
+ "recipes": [
+  {
+   "name": "Talking head to vertical",
+   "platforms": "reels, shorts, tiktok",
+   "retakes": true,
+   "fillers": true,
+   "pacing": "snappy",
+   "fit": "crop",
+   "captions": "word by word",
+   "voice": "medium",
+   "punch": true
+  },
+  {
+   "name": "Full length for YouTube",
+   "platforms": "youtube",
+   "retakes": true,
+   "fillers": true,
+   "pacing": "natural",
+   "fit": "blur",
+   "captions": "none",
+   "voice": "light",
+   "punch": false
+  },
+  {
+   "name": "Sound only",
+   "platforms": "podcast",
+   "retakes": true,
+   "fillers": true,
+   "pacing": "natural",
+   "fit": "crop",
+   "captions": "none",
+   "voice": "medium",
+   "punch": false
+  }
+ ],
+ "batch": [
+  {
+   "clip": "small-plane",
+   "recipe": "Full length for YouTube",
+   "cut": "main",
+   "status": "waiting"
+  },
+  {
+   "clip": "one-stone",
+   "recipe": "Sound only",
+   "cut": "main",
+   "status": "waiting"
+  }
+ ]
+}

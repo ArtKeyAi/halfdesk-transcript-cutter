@@ -1,0 +1,4 @@
+{"v":1,"at":1796112180000,"op":"upsert","id":"one-stone/main","fields":{"cut":"one-stone/main","clip":"one-stone","name":"main","seconds":18.1,"note":"First cut"},"by":{"kind":"user","runId":null,"stepId":null}}
+{"v":1,"at":1796112240000,"op":"upsert","id":"shavings-phone/main","fields":{"cut":"shavings-phone/main","clip":"shavings-phone","name":"main","seconds":11,"note":"First cut"},"by":{"kind":"user","runId":null,"stepId":null}}
+{"v":1,"at":1796112300000,"op":"upsert","id":"small-plane/main","fields":{"cut":"small-plane/main","clip":"small-plane","name":"main","seconds":53.4,"note":"First cut"},"by":{"kind":"user","runId":null,"stepId":null}}
+{"v":1,"at":1796112360000,"op":"upsert","id":"small-plane/the-reveal","fields":{"cut":"small-plane/the-reveal","clip":"small-plane","name":"the-reveal","seconds":14.7,"note":"Four pounds, and the first shaving"},"by":{"kind":"user","runId":null,"stepId":null}}

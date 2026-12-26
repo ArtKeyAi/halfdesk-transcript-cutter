@@ -1,0 +1,16 @@
+{
+  "name": "halfdesk-transcript-cutter",
+  "private": true,
+  "description": "Transcript Cutter: an AI Suite for Halfdesk. The suite is in suite/.",
+  "scripts": {
+    "validate": "halfdesk validate",
+    "dev": "halfdesk dev",
+    "test": "node --test --test-concurrency=4 \"test/*.test.mjs\"",
+    "pack": "halfdesk pack --out dist"
+  },
+  "devDependencies": {
+    "halfdesk": "^0.1.2"
+  },
+  "license": "Apache-2.0",
+  "type": "module"
+}

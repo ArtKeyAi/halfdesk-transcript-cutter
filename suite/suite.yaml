@@ -1,0 +1,327 @@
+# Transcript Cutter: what Halfdesk imports, runs and shows. "npx halfdesk docs reference" describes every key.
+name: Transcript Cutter
+description: Cut the footage you already have by reading it. Captions, framing, sound and exports for every platform, all on this computer.
+version: 1.1.0
+author: ArtKey AI
+license: Apache-2.0
+
+requirements:
+  tools: [ffmpeg]
+  notes: Importing and exporting use FFmpeg on this computer. The sample opens without it. A local Whisper is optional, for transcripts.
+
+profile: [business]
+features:
+  - id: cut
+    title: Cut by reading
+    unlocks: Strike a sentence and it leaves the video. Repeats, fillers and long pauses are found for you.
+  - id: captions
+    title: Captions that fit
+    unlocks: Captions burned in, clear of each app's own buttons.
+  - id: platforms
+    title: Every platform's file
+    unlocks: Shorts, Reels, TikTok, YouTube, LinkedIn, X and podcast files, each one checked.
+  - id: sound
+    title: Clear, even sound
+    unlocks: Voices cleaned up and brought to the right loudness, with a before and after.
+  - id: cloud-words
+    title: Transcripts by ElevenLabs
+    unlocks: Transcripts without installing Whisper. It costs money, and asks you each time.
+    needs: [elevenlabs]
+    recommended: false
+services:
+  # Key only, on purpose: the script uploads a sound file, which the MCP sign-in can't take.
+  elevenlabs: { key: ELEVENLABS_API_KEY }
+domains:
+  - { host: api.elevenlabs.io, why: 'Writes transcripts, only when you ask for one and approve it.' }
+
+setup:
+  questions:
+    - { ask: Where do most of your clips go?, choices: [Shorts, Reels, TikTok, YouTube, LinkedIn, X], default: Reels, saves: platform }
+    - { ask: How should pauses feel?, choices: [Natural, Snappy, Leave them], default: Natural, saves: pacing }
+    - { ask: How should captions look?, choices: [Word by word, Clean, None], default: Word by word, saves: captions }
+    - { ask: How much should I clean up voices?, choices: ['Off', Light, Medium, Strong], default: Light, saves: voice }
+  firstWin: { run: add-sample, title: Open a sample clip }
+
+parameters:
+  platform: { type: choice, title: Main platform, description: Where an export goes when you don't say., options: [Shorts, Reels, TikTok, YouTube, LinkedIn, X], default: Reels }
+  pacing: { type: choice, title: Pauses, description: 'How a new cut treats pauses: natural shortens them from 0.6 s, snappy from 0.35 s.', options: [Natural, Snappy, Leave them], default: Natural }
+  captions: { type: choice, title: Captions, description: How a new cut is captioned., options: [Word by word, Clean, None], default: Word by word }
+  voice: { type: choice, title: Voice clean-up, description: 'How much a new cut cleans the sound: light evens it, strong is for phones and laptops.', options: ['Off', Light, Medium, Strong], default: Light }
+  language: { type: text, title: Spoken language, description: 'A code such as en, es or de, or auto.', default: en }
+  transcriptModel: { type: choice, title: Transcript quality, description: 'The local Whisper model: base is quickest, medium is most careful. Its first use fetches it once: 148 MB, 486 MB or 1.5 GB.', options: [base, small, medium], default: small }
+
+collections:
+  clips:
+    title: Clips
+    description: One row per piece of footage. Its files are in clips/<slug>/.
+    key: slug
+    fields:
+      slug: { type: text, title: Folder, required: true }
+      title: { type: text, title: Clip, required: true }
+      status: { type: choice, title: Status, options: [ready to cut, exported], default: ready to cut }
+      seconds: { type: number, title: Length (s) }
+      width: { type: number, title: Width }
+      height: { type: number, title: Height }
+      fps: { type: number, title: Frames a second }
+      speech: { type: toggle, title: Someone speaks, default: false }
+      transcript: { type: text, title: Transcript from }
+      words: { type: number, title: Words }
+      lufs: { type: number, title: Loudness (LUFS) }
+      peak: { type: number, title: True peak (dBTP) }
+      megabytes: { type: number, title: Size (MB) }
+      file: { type: text, title: Imported from }
+      notes: { type: longText, title: Notes }
+      sample: { type: toggle, title: Sample, default: false }
+  cuts:
+    title: Cuts
+    description: One row per version of a clip. The cut itself is clips/<slug>/cuts/<name>.json; change it with the actions.
+    key: cut
+    fields:
+      cut: { type: text, title: Cut, required: true }
+      clip: { type: text, title: Clip, required: true }
+      name: { type: text, title: Name }
+      title: { type: text, title: Called, description: The name the person gave it. }
+      seconds: { type: number, title: Runs (s) }
+      note: { type: text, title: Note }
+  exports:
+    title: Exports
+    description: One row per finished file, with what was measured in it. The desk makes the ids.
+    fields:
+      title: { type: text, title: Clip }
+      clip: { type: text, title: Folder }
+      cut: { type: text, title: Cut }
+      platform: { type: choice, title: Platform, options: [shorts, reels, tiktok, youtube, linkedin, x, podcast] }
+      version: { type: number, title: Version }
+      status: { type: choice, title: Status, options: [ready, worth a look, needs work] }
+      seconds: { type: number, title: Runs (s) }
+      megabytes: { type: number, title: Size (MB) }
+      lufs: { type: number, title: Loudness (LUFS) }
+      peak: { type: number, title: True peak (dBTP) }
+      checks: { type: text, title: Checks passed }
+      problem: { type: longText, title: To look at }
+      file: { type: text, title: File }
+      fingerprint: { type: text, title: Made from }
+      sample: { type: toggle, title: Sample, default: false }
+  recipes:
+    title: Recipes
+    description: A way of working to repeat over many clips. The desk makes the ids.
+    fields:
+      name: { type: text, title: Recipe, required: true }
+      platforms: { type: text, title: Platforms, description: 'Such as reels, youtube.' }
+      retakes: { type: toggle, title: Drop earlier takes, default: true }
+      fillers: { type: toggle, title: Drop fillers, default: true }
+      pacing: { type: choice, title: Pauses, options: [natural, snappy, leave], default: natural }
+      fit: { type: choice, title: Frame, options: [crop, blur, pad], default: crop }
+      captions: { type: choice, title: Captions, options: [word by word, clean, none], default: word by word }
+      voice: { type: choice, title: Voice clean-up, options: ['off', light, medium, strong], default: light }
+      punch: { type: toggle, title: Zoom in at every other cut, default: false }
+  batch:
+    title: Batch
+    description: Clips waiting for a recipe, and what came of each. The desk makes the ids.
+    fields:
+      clip: { type: text, title: Clip, required: true }
+      recipe: { type: text, title: Recipe, required: true }
+      cut: { type: text, title: Cut, default: main }
+      platforms: { type: text, title: Platforms }
+      status: { type: choice, title: Status, options: [waiting, done, failed], default: waiting }
+      result: { type: longText, title: Result }
+      sample: { type: toggle, title: Sample, default: false }
+
+actions:
+  add-sample:
+    title: Open the sample
+    description: Adds three made-up workshop clips with their cuts and exports. Needs nothing installed.
+    run: scripts/add-sample.mjs
+    quick: true
+    timeout: 60
+  remove-sample:
+    title: Remove the sample
+    description: Takes the sample clips out again, with anything exported from them. Your own clips stay.
+    run: scripts/remove-sample.mjs
+    quick: true
+    timeout: 60
+  check-desk:
+    title: Check this computer
+    description: Says whether FFmpeg and a speech engine are here.
+    run: scripts/check-desk.mjs
+    quick: true
+    timeout: 90
+  import-clip:
+    title: Add footage
+    description: Brings a file from inbox/ into the library with its pictures, its sound measured and a first cut. With no file, everything new.
+    run: scripts/import-clip.mjs
+    args: ['{{inputs.file}}', '{{inputs.title}}']
+    inputs:
+      file: { type: text, title: File, description: 'In inbox/, such as inbox/talk.mp4. Empty takes everything new.' }
+      title: { type: text, title: Name }
+    timeout: 7200
+  transcribe:
+    title: Write down the words
+    description: Makes a transcript on this computer with the Whisper that is installed. Nothing leaves it.
+    run: scripts/transcribe.mjs
+    args: ['{{inputs.clip}}', '{{inputs.language}}']
+    inputs:
+      clip: { type: text, title: Clip, required: true }
+      language: { type: text, title: Spoken language, description: 'Such as en. Empty uses your preference.' }
+    timeout: 14400
+  attach-transcript:
+    title: Use a transcript file
+    description: Puts an SRT, VTT or word-timed JSON file on a clip.
+    run: scripts/attach-transcript.mjs
+    args: ['{{inputs.clip}}', '{{inputs.file}}']
+    inputs:
+      clip: { type: text, title: Clip, required: true }
+      file: { type: text, title: Transcript file, required: true }
+    quick: true
+    timeout: 60
+  transcribe-cloud:
+    title: Transcribe with ElevenLabs
+    description: Sends the clip's sound to ElevenLabs and puts the words on the clip. It costs money, so it waits for you.
+    run: scripts/transcribe-cloud.mjs
+    args: ['{{inputs.clip}}', '{{inputs.language}}']
+    inputs:
+      clip: { type: text, title: Clip, required: true }
+      language: { type: text, title: Spoken language }
+    gate: { kind: money, label: "Send this clip's sound to ElevenLabs for a transcript", cost: { amount: 0.4, currency: USD, per: hour of sound } }
+    keys: [ELEVENLABS_API_KEY]
+    needs: [ELEVENLABS_API_KEY]
+    timeout: 3600
+  review-cut:
+    title: Read the cut
+    description: Every sentence with its number and whether it's in, what is said twice, and joins worth hearing.
+    run: scripts/review-cut.mjs
+    args: ['{{inputs.clip}}', '{{inputs.cut}}']
+    inputs:
+      clip: { type: text, title: Clip, required: true }
+      cut: { type: text, title: Cut, default: main }
+    quick: true
+    timeout: 60
+  strike:
+    title: Strike or bring back sentences
+    description: Takes sentences out of a cut by number, or brings them back. What the person brought back stays in.
+    run: scripts/strike.mjs
+    args: ['{{inputs.clip}}', '{{inputs.cut}}', '{{inputs.sentences}}', '{{inputs.mode}}', '{{inputs.why}}']
+    inputs:
+      clip: { type: text, title: Clip, required: true }
+      cut: { type: text, title: Cut, default: main }
+      sentences: { type: text, title: Sentences, description: 'Numbers from Read the cut, such as 3, 5-7.', required: true }
+      mode: { type: choice, title: What to do, options: [cut, restore], default: cut }
+      why: { type: text, title: Why, description: A few words the person sees beside it. }
+    quick: true
+    timeout: 60
+  tidy:
+    title: Tidy the cut
+    description: Drops fillers and earlier takes and shortens the pauses. Everything it takes out can be brought back.
+    run: scripts/tidy.mjs
+    args: ['{{inputs.clip}}', '{{inputs.cut}}', '{{inputs.fillers}}', '{{inputs.retakes}}', '{{inputs.pacing}}']
+    inputs:
+      clip: { type: text, title: Clip, required: true }
+      cut: { type: text, title: Cut, default: main }
+      fillers: { type: toggle, title: Drop fillers, default: true }
+      retakes: { type: toggle, title: Drop earlier takes, default: true }
+      pacing: { type: choice, title: Pauses, options: [natural, snappy, leave] }
+    quick: true
+    timeout: 60
+  new-cut:
+    title: Start another cut
+    description: Copies a cut under a new name, so a short version leaves the long one alone.
+    run: scripts/new-cut.mjs
+    args: ['{{inputs.clip}}', '{{inputs.from}}', '{{inputs.name}}']
+    inputs:
+      clip: { type: text, title: Clip, required: true }
+      from: { type: text, title: Start from, default: main }
+      name: { type: text, title: Name, default: short }
+    quick: true
+    timeout: 60
+  check-sound:
+    title: Fix and check the sound
+    description: Cleans up the cut's sound, brings it to the platform's loudness, and keeps a before and an after to play.
+    run: scripts/check-sound.mjs
+    args: ['{{inputs.clip}}', '{{inputs.cut}}', '{{inputs.platform}}']
+    inputs:
+      clip: { type: text, title: Clip, required: true }
+      cut: { type: text, title: Cut, default: main }
+      platform: { type: choice, title: Platform, options: [shorts, reels, tiktok, youtube, linkedin, x, podcast] }
+    timeout: 3600
+  export-clip:
+    title: Export
+    description: Makes the cut into one file per platform, then measures each one. Never replaces an earlier file.
+    run: scripts/export-clip.mjs
+    args: ['{{inputs.clip}}', '{{inputs.cut}}', '{{inputs.platforms}}']
+    inputs:
+      clip: { type: text, title: Clip, required: true }
+      cut: { type: text, title: Cut, default: main }
+      platforms: { type: text, title: Platforms, description: 'Such as reels, youtube. Empty uses your main platform.' }
+    timeout: 14400
+  run-batch:
+    title: Run the list
+    description: Works through every waiting row of the batch, one recipe per clip.
+    run: scripts/run-batch.mjs
+    timeout: 43200
+  handoff:
+    title: Send to Premiere or Resolve
+    description: Writes an EDL for Premiere, Resolve or Avid, the captions as SRT, and the script.
+    run: scripts/handoff.mjs
+    args: ['{{inputs.clip}}', '{{inputs.cut}}']
+    inputs:
+      clip: { type: text, title: Clip, required: true }
+      cut: { type: text, title: Cut, default: main }
+    quick: true
+    timeout: 60
+  delete-clip:
+    title: Delete a clip
+    description: Removes a clip with its cuts and files from this suite. The file it came from isn't touched.
+    run: scripts/delete-clip.mjs
+    args: ['{{inputs.clip}}', '{{inputs.exports}}']
+    inputs:
+      clip: { type: text, title: Clip, required: true }
+      exports: { type: toggle, title: Its exports too, default: false }
+    gate: { kind: delete, label: Delete this clip and its files }
+    timeout: 60
+
+workflows:
+  rough-cut:
+    title: Make a rough cut
+    description: Reads the transcript, takes out repeats, false starts and tangents, and says why beside each one.
+    inputs:
+      clip: { type: text, title: Clip, required: true }
+      cut: { type: text, title: Cut, default: main }
+      goal: { type: text, title: What it's for, description: 'Such as "keep only the steps". Optional.' }
+    instructions: >-
+      Use the cut-by-reading skill on the clip and cut in the inputs, for the goal when there is one. Run review-cut
+      first, then tidy, then strike with a short why for each judgement of your own. Never restore or strike what the
+      person decided themselves. Run review-cut again and end with the running time, what you took out and why, and the
+      joins to listen to. Don't export.
+  short-version:
+    title: Make a short version
+    description: Copies the cut and brings the copy down to a length, keeping one idea whole. The long one stays as it is.
+    inputs:
+      clip: { type: text, title: Clip, required: true }
+      seconds: { type: number, title: Seconds, default: 30 }
+    instructions: >-
+      Use the cut-by-reading skill. Run new-cut for the clip in the inputs, from main, named after its idea in one or two
+      words, and use the name it answers with. Choose the one stretch that stands on its own, and strike the rest with a
+      why until review-cut reads at or under the seconds in the inputs. End with the cut's name, its running time and
+      its first and last sentence. Don't export.
+  fix-words:
+    title: Check the spelling
+    description: Reads the transcript for misheard names and words before they're burned into captions.
+    inputs:
+      clip: { type: text, title: Clip, required: true }
+    instructions: >-
+      Use the captions skill's spelling pass on clips/<clip>/words.json for the clip in the inputs. Change only the "t"
+      of words that were clearly misheard, never the times, the count or the order, and never the wording. List each
+      change as before and after, and list the ones you weren't sure of without changing them.
+  deliver:
+    title: Check and export a clip
+    description: Checks the cut, fixes the sound, exports for each platform, and reads every check back.
+    inputs:
+      clip: { type: text, title: Clip, required: true }
+      cut: { type: text, title: Cut, default: main }
+      platforms: { type: text, title: Platforms, description: 'Such as reels, youtube.' }
+    instructions: >-
+      Use the export-and-check skill for the clip, cut and platforms in the inputs. Run review-cut, then check-sound,
+      then export-clip. Read each exports row. When a check fails, say which, why and what would fix it; don't change
+      the cut to make a check pass. Look at each export's .jpg sheet if you can see pictures.
+
+outputs: [clips/**, exports/**, inbox/**]
